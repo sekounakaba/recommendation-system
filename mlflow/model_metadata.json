@@ -1,0 +1,148 @@
+{
+  "model_id": "hybrid_recommender_v2.3.1",
+  "name": "Hybrid Recommendation Engine",
+  "version": "2.3.1",
+  "description": "Moteur de recommandation hybride combinant filtrage collaboratif, filtrage par contenu et réseau neuronal",
+  "author": "Sekouna KABA",
+  "created_at": "2024-01-15T10:30:00Z",
+  "framework": "tensorflow",
+  "flavor": "python_function",
+  "signature": {
+    "inputs": {
+      "user_id": {"type": "string", "description": "Identifiant unique de l'utilisateur"},
+      "n_recommendations": {"type": "integer", "default": 10, "description": "Nombre de recommandations à générer"},
+      "category_filter": {"type": "string", "default": null, "description": "Filtre de catégorie optionnel"},
+      "exclude_items": {"type": "array", "items": {"type": "string"}, "default": [], "description": "Items à exclure des recommandations"}
+    },
+    "outputs": {
+      "recommendations": {
+        "type": "array",
+        "items": {
+          "item_id": {"type": "string"},
+          "score": {"type": "float"},
+          "source": {"type": "string", "enum": ["collaborative", "content_based", "neural", "hybrid"]},
+          "confidence": {"type": "float"}
+        }
+      },
+      "model_version": {"type": "string"},
+      "latency_ms": {"type": "float"}
+    }
+  },
+  "components": {
+    "collaborative_filtering": {
+      "model_type": "Neural Matrix Factorization",
+      "framework": "tensorflow",
+      "parameters": {
+        "n_factors": 128,
+        "regularization": 0.01,
+        "learning_rate": 0.001,
+        "epochs_trained": 35,
+        "final_loss": 0.0234
+      },
+      "metrics": {
+        "precision_at_10": 0.78,
+        "ndcg_at_10": 0.71,
+        "recall_at_10": 0.65
+      }
+    },
+    "content_based": {
+      "model_type": "Embedding-Based Content Filtering",
+      "framework": "tensorflow",
+      "parameters": {
+        "embedding_dim": 256,
+        "similarity_metric": "cosine",
+        "text_features": ["title", "description", "tags"],
+        "categorical_features": ["category", "brand"]
+      },
+      "metrics": {
+        "precision_at_10": 0.72,
+        "ndcg_at_10": 0.66,
+        "recall_at_10": 0.60
+      }
+    },
+    "neural_recommender": {
+      "model_type": "Deep Neural Collaborative Filtering with Attention",
+      "framework": "tensorflow",
+      "parameters": {
+        "architecture": "NCF + Multi-Head Attention",
+        "embedding_dim": 128,
+        "hidden_layers": [256, 128, 64],
+        "attention_heads": 4,
+        "dropout_rate": 0.3,
+        "activation": "relu",
+        "epochs_trained": 42,
+        "final_loss": 0.0189
+      },
+      "metrics": {
+        "precision_at_10": 0.82,
+        "ndcg_at_10": 0.76,
+        "recall_at_10": 0.70
+      }
+    },
+    "hybrid_ensemble": {
+      "method": "weighted_ensemble",
+      "weights": {
+        "collaborative": 0.40,
+        "content_based": 0.35,
+        "neural": 0.25
+      },
+      "fusion_strategy": "score_normalization_then_weighted_sum",
+      "re_ranking": true,
+      "diversity_penalty": 0.15,
+      "novelty_boost": 0.10
+    }
+  },
+  "performance": {
+    "precision_at_10": 0.85,
+    "ndcg_at_10": 0.78,
+    "recall_at_10": 0.72,
+    "hit_rate_at_10": 0.91,
+    "coverage": 0.65,
+    "diversity": 0.58,
+    "novelty": 0.45,
+    "serendipity": 0.38,
+    "inference_latency_p50_ms": 8.2,
+    "inference_latency_p99_ms": 45.0,
+    "throughput_rps": 1500
+  },
+  "training": {
+    "dataset": {
+      "n_users": 150000,
+      "n_items": 45000,
+      "n_interactions": 12500000,
+      "date_range": "2023-01-01 to 2024-01-01",
+      "split": {"train": 0.80, "validation": 0.10, "test": 0.10},
+      "sampling": "temporal"
+    },
+    "infrastructure": {
+      "gpu": "NVIDIA A100 40GB",
+      "training_time_minutes": 47,
+      "framework_version": "tensorflow==2.15.0"
+    },
+    "mlflow_run_id": "a1b2c3d4e5f6",
+    "mlflow_experiment_id": "7"
+  },
+  "deployment": {
+    "stage": "Production",
+    "kubernetes_namespace": "recommendation-system",
+    "replicas": 3,
+    "endpoint": "https://api.example.com/api/v1/recommendations"
+  },
+  "changelog": [
+    {
+      "version": "2.3.1",
+      "date": "2024-01-15",
+      "changes": ["Optimized ensemble weights via Bayesian search", "Added attention mechanism to neural recommender", "Improved cold-start handling"]
+    },
+    {
+      "version": "2.2.0",
+      "date": "2023-11-20",
+      "changes": ["Migrated to TensorFlow 2.15", "Added content-based component", "Implemented A/B testing framework"]
+    },
+    {
+      "version": "2.0.0",
+      "date": "2023-08-01",
+      "changes": ["Complete rewrite with hybrid architecture", "Kubernetes deployment", "MLflow integration"]
+    }
+  ]
+}

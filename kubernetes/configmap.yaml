@@ -1,0 +1,95 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: recommendation-config
+  namespace: recommendation-system
+  labels:
+    app: recommendation-engine
+data:
+  ENVIRONMENT: "production"
+  LOG_LEVEL: "INFO"
+  DEBUG: "false"
+
+  # API
+  API_HOST: "0.0.0.0"
+  API_PORT: "8000"
+  WORKERS: "4"
+  CORS_ORIGINS: '["https://app.example.com"]'
+
+  # Database
+  DATABASE_POOL_SIZE: "20"
+  DATABASE_MAX_OVERFLOW: "10"
+  DATABASE_POOL_TIMEOUT: "30"
+
+  # Redis
+  REDIS_CACHE_TTL: "3600"
+  REDIS_MAX_MEMORY: "512mb"
+  REDIS_KEY_PREFIX: "recsys"
+
+  # MLflow
+  MLFLOW_EXPERIMENT_NAME: "recommendation_system"
+  MLFLOW_MODEL_STAGE: "Production"
+
+  # Model Configuration
+  EMBEDDING_DIM: "128"
+  HIDDEN_DIMS: "[256,128,64]"
+  DROPOUT_RATE: "0.3"
+  BATCH_SIZE: "256"
+  LEARNING_RATE: "0.001"
+  EARLY_STOPPING_PATIENCE: "5"
+
+  # Hybrid Weights
+  WEIGHT_COLLABORATIVE: "0.40"
+  WEIGHT_CONTENT_BASED: "0.35"
+  WEIGHT_NEURAL: "0.25"
+
+  # Recommendation Parameters
+  DEFAULT_N_RECOMMENDATIONS: "10"
+  MAX_N_RECOMMENDATIONS: "100"
+  MIN_INTERACTIONS_FOR_CF: "5"
+  COLD_START_THRESHOLD: "3"
+
+  # A/B Testing
+  AB_TESTING_ENABLED: "true"
+  AB_CONTROL_WEIGHT: "0.50"
+  AB_TREATMENT_A_WEIGHT: "0.25"
+  AB_TREATMENT_B_WEIGHT: "0.25"
+  AB_METRIC_WINDOW_DAYS: "7"
+
+  # Monitoring
+  ENABLE_METRICS: "true"
+
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: recommendation-logging-config
+  namespace: recommendation-system
+data:
+  logging.yaml: |
+    version: 1
+    disable_existing_loggers: false
+    formatters:
+      json:
+        class: pythonjsonlogger.json.JsonFormatter
+        format: "%(asctime)s %(levelname)s %(name)s %(message)s"
+      standard:
+        format: "%(asctime)s [%(levelname)s] %(name)s: %(message)s"
+    handlers:
+      console:
+        class: logging.StreamHandler
+        level: INFO
+        formatter: json
+        stream: ext://sys.stdout
+    root:
+      level: INFO
+      handlers: [console]
+    loggers:
+      uvicorn:
+        level: INFO
+      sqlalchemy:
+        level: WARNING
+      tensorflow:
+        level: ERROR
+      redis:
+        level: WARNING
